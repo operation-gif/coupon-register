@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#e8743b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="クーポン確認">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>クーポン確認（店舗用）</title>
+<style>
+  :root {
+    --bg: #faf7f2; --card: #ffffff; --ink: #2b2b2b; --sub: #6b6b6b; --line: #e6e0d6;
+    --ok: #1f8a5b; --ok-bg: #e7f5ee; --ng: #c0392b; --ng-bg: #fbeceb; --warn: #9a6a00; --warn-bg: #fff6e0;
+    --accent: #e8743b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: "Noto Sans JP", "Noto Sans CJK JP", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "游ゴシック", "Meiryo", sans-serif;
+    -webkit-text-size-adjust: 100%;
+  }
+  .wrap { max-width: 520px; margin: 0 auto; padding: 20px 16px 40px; }
+  .head { display: flex; justify-content: space-between; align-items: baseline; margin: 4px 0 16px; }
+  h1 { font-size: 18px; margin: 0; color: var(--sub); font-weight: 600; }
+  .store { font-size: 13px; color: var(--sub); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 18px; margin-bottom: 14px; }
+  label { display: block; font-size: 14px; color: var(--sub); margin-bottom: 8px; }
+  input {
+    width: 100%; font-size: 26px; letter-spacing: 1px; padding: 14px; border: 2px solid var(--line);
+    border-radius: 12px; font-family: inherit; background: #fff;
+  }
+  #code { text-transform: uppercase; min-width: 0; }
+  .codeRow { display: flex; align-items: center; gap: 8px; }
+  .prefix { font-size: 26px; font-weight: 700; color: var(--sub); white-space: nowrap; letter-spacing: 1px; }
+  .suggest { background: #fff; color: var(--ink); border: 2px solid var(--warn); font-size: 20px; letter-spacing: 1px; }
+  .linkbtn { background: none; border: none; color: var(--sub); font-size: 13px; text-decoration: underline; padding: 0; margin: 0 0 0 8px; width: auto; font-weight: 400; }
+  input:focus { outline: none; border-color: var(--accent); }
+  button {
+    width: 100%; font-size: 20px; font-weight: 700; padding: 16px; border: none; border-radius: 12px;
+    margin-top: 12px; cursor: pointer; font-family: inherit;
+  }
+  button:disabled { opacity: .5; }
+  .primary { background: var(--accent); color: #fff; }
+  .use { background: var(--ok); color: #fff; }
+  .ghost { background: transparent; color: var(--sub); border: 1px solid var(--line); font-size: 16px; font-weight: 600; }
+  .result { border-radius: 16px; padding: 18px; margin-bottom: 14px; }
+  .result .big { font-size: 26px; font-weight: 800; margin-bottom: 6px; }
+  .result .code { font-size: 18px; letter-spacing: 1px; margin-bottom: 10px; }
+  .result p { margin: 6px 0; font-size: 16px; line-height: 1.6; }
+  .ok { background: var(--ok-bg); color: var(--ok); border: 2px solid var(--ok); }
+  .ng { background: var(--ng-bg); color: var(--ng); border: 2px solid var(--ng); }
+  .warn { background: var(--warn-bg); color: var(--warn); border: 2px solid var(--warn); }
+  .note { font-size: 13px; color: var(--sub); line-height: 1.6; }
+  .hidden { display: none; }
+  .confirm { margin-top: 10px; padding: 12px; border-radius: 12px; background: #fff; border: 1px dashed var(--ok); color: var(--ink); font-size: 15px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <h1>クーポン確認（店舗用）</h1>
+    <span class="store"><span id="storeName"></span><button class="linkbtn hidden" id="logoutBtn">ログアウト</button></span>
+  </div>
+
+  <!-- ログイン（30日間ログインしたまま） -->
+  <div id="loginBox" class="card hidden">
+    <p style="margin-top:0;font-weight:700">ログイン</p>
+    <label for="passInput">店舗パスコード</label>
+    <input id="passInput" type="password" inputmode="numeric" autocomplete="off">
+    <button class="primary" id="loginBtn">ログインする</button>
+    <p id="loginMsg" class="note"></p>
+    <p class="note">パスコードは店長に確認してください。</p>
+  </div>
+
+  <!-- 検索 -->
+  <div id="searchBox" class="card hidden">
+    <label for="code">クーポンコードを入力</label>
+    <div class="codeRow">
+      <span id="prefix" class="prefix hidden"></span>
+      <input id="code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false">
+    </div>
+    <p id="prefixNote" class="note hidden" style="margin:8px 0 0">頭の「<span id="prefixNote2"></span>」は入力済みです。続きだけ入力してください。</p>
+    <button class="primary" id="searchBtn">検索する</button>
+  </div>
+
+  <div id="result"></div>
+
+  <p class="note" id="howto">
+    手順：① コードを検索 → ②「未使用」なら［使用済みにする］を押す → ③ スマレジで割引を入力<br>
+    ※ 必ず③より先に②を押してください。
+  </p>
+</div>
+
+<script src="config.js?v=5"></script>
+<script src="app.js?v=4"></script>
+</body>
+</html>
