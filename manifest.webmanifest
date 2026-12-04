@@ -1,6 +1,6 @@
 {
-  "name": "クーポン確認（店舗用）",
-  "short_name": "クーポン確認",
+  "name": "ファミポ3,000円クーポン 確認（店舗用）",
+  "short_name": "ファミポクーポン",
   "lang": "ja",
   "start_url": "./",
   "display": "standalone",
