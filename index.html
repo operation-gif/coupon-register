@@ -6,10 +6,10 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#e8743b">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="クーポン確認">
+<meta name="apple-mobile-web-app-title" content="ファミポクーポン">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
-<title>クーポン確認（店舗用）</title>
+<title>ファミポ3,000円クーポン 確認（店舗用）</title>
 <style>
   :root {
     --bg: #faf7f2; --card: #ffffff; --ink: #2b2b2b; --sub: #6b6b6b; --line: #e6e0d6;
@@ -24,7 +24,9 @@
   }
   .wrap { max-width: 520px; margin: 0 auto; padding: 20px 16px 40px; }
   .head { display: flex; justify-content: space-between; align-items: baseline; margin: 4px 0 16px; }
-  h1 { font-size: 18px; margin: 0; color: var(--sub); font-weight: 600; }
+  h1 { font-size: 19px; margin: 0; color: var(--ink); font-weight: 800; line-height: 1.4; }
+  h1 .sub { font-size: 13px; color: var(--sub); font-weight: 600; }
+  .sheetLink { display: inline-block; font-size: 13px; color: var(--sub); margin: -6px 0 14px; }
   .store { font-size: 13px; color: var(--sub); }
   .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 18px; margin-bottom: 14px; }
   label { display: block; font-size: 14px; color: var(--sub); margin-bottom: 8px; }
@@ -61,7 +63,7 @@
 <body>
 <div class="wrap">
   <div class="head">
-    <h1>クーポン確認（店舗用）</h1>
+    <h1><span id="couponName">ファミポ3,000円クーポン</span><br><span class="sub">確認（店舗用）</span></h1>
     <span class="store"><span id="storeName"></span><button class="linkbtn hidden" id="logoutBtn">ログアウト</button></span>
   </div>
 
@@ -88,13 +90,16 @@
 
   <div id="result"></div>
 
+  <a id="sheetLink" class="sheetLink hidden" target="_blank" rel="noopener">管理シートを開く（本部・店長用）</a>
+
   <p class="note" id="howto">
     手順：① コードを検索 → ②「未使用」なら［使用済みにする］を押す → ③ スマレジで割引を入力<br>
-    ※ 必ず③より先に②を押してください。
+    ※ 必ず③より先に②を押してください。<br>
+    ※ 1回のお会計で複数枚使うときは、②のあと［続けて別のクーポンを使う］で1枚ずつ処理し、最後に合計金額をスマレジに入力します。
   </p>
 </div>
 
 <script src="config.js?v=5"></script>
-<script src="app.js?v=4"></script>
+<script src="app.js?v=6"></script>
 </body>
 </html>
