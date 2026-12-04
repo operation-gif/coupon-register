@@ -3,7 +3,7 @@
 
   var CFG = window.COUPON_CONFIG || {};
   var SESSION_KEY = 'couponSession';
-  var state = { session: '', codePrefix: '' };
+  var state = { session: '', codePrefix: '', basket: [] }; // basket = このお会計で使用済みにしたクーポン
   var PREFIX_KEY = 'couponCodePrefix';
   var loose = function (v) { return String(v || '').normalize('NFKC').toUpperCase().replace(/[\s\-_ー－‐]/g, ''); };
 
@@ -44,6 +44,7 @@
       if (!res.ok) throw new Error(res.message || res.error || 'エラー');
       showWho(res.store);
       setPrefix(res.codePrefix);
+      setInfo(res);
       return res;
     });
   }
@@ -60,6 +61,16 @@
   function showWho(store) {
     $('storeName').textContent = store ? store + '店' : '';
     $('logoutBtn').classList.toggle('hidden', !store);
+    if (!store) $('sheetLink').classList.add('hidden'); // ログアウト中は管理シートのリンクを出さない
+  }
+
+  /** クーポン名と管理シートのリンク（ログイン後にGoogle側から受け取る） */
+  function setInfo(res) {
+    if (res.couponName) $('couponName').textContent = res.couponName;
+    if (/^https:\/\/docs\.google\.com\//.test(res.sheetUrl || '')) {
+      $('sheetLink').href = res.sheetUrl;
+      $('sheetLink').classList.remove('hidden');
+    }
   }
 
   function setPrefix(p) {
@@ -108,6 +119,7 @@
         ls.set(SESSION_KEY, res.session);
         showWho(res.store);
         setPrefix(res.codePrefix);
+        setInfo(res);
         showSearch();
         return;
       }
@@ -126,9 +138,26 @@
   function showSearch() {
     $('loginBox').classList.add('hidden');
     $('searchBox').classList.remove('hidden');
-    $('code').value = ''; $('result').innerHTML = ''; $('code').focus();
+    $('code').value = ''; $('result').innerHTML = basketHtml(); $('code').focus();
+    bindBasket();
   }
   window.showSearch = showSearch;
+
+  /* ---------- このお会計で使ったクーポンの集計（複数枚の併用） ---------- */
+  var yen = function (n) { return Number(n || 0).toLocaleString('ja-JP') + '円'; };
+  function basketTotal() { return state.basket.reduce(function (t, b) { return t + (b.amount || 0); }, 0); }
+  function basketHtml() {
+    if (!state.basket.length) return '';
+    return '<div class="card basket"><p style="margin:0 0 6px;font-weight:700">このお会計で使用済みにしたクーポン</p>' +
+      state.basket.map(function (b) { return '<p class="note" style="margin:2px 0">・' + esc(b.code) + '（' + yen(b.amount) + '）</p>'; }).join('') +
+      '<p style="margin:10px 0 0;font-size:20px;font-weight:800">' + state.basket.length + '枚　合計 ' + yen(basketTotal()) + '引き</p>' +
+      '<p class="note">スマレジには合計金額をまとめて入力してください。</p>' +
+      '<button class="ghost" id="finishBtn">お会計完了（集計をリセット）</button></div>';
+  }
+  function bindBasket() {
+    var b = $('finishBtn');
+    if (b) b.onclick = function () { state.basket = []; showSearch(); };
+  }
 
   /* ---------- 検索・使用済み ---------- */
   $('searchBtn').onclick = search;
@@ -175,12 +204,17 @@
       return;
     }
     if (r.result === 'done') {
+      state.basket.push({ code: r.code, amount: r.amount || 0 });
       html = '<div class="result ok"><div class="big">✓ 使用済みにしました</div>' +
-        '<div class="code">' + esc(r.code) + '</div>' +
-        '<p>スマレジで割引を入力してください。</p>' +
+        '<div class="code">' + esc(r.code) + (r.amount ? '（' + yen(r.amount) + '）' : '') + '</div>' +
         '<p class="note">処理日時：' + esc(r.usedAt) + '</p>' +
         (r.shopifyOk ? '' : '<p>⚠ EC側の無効化は自動で再試行します（レジ作業はこのまま進めてOK）</p>') +
-        '</div>' + nextBtn;
+        '</div>' +
+        '<button class="primary" onclick="showSearch()">続けて別のクーポンを使う</button>' +
+        basketHtml();
+      $('result').innerHTML = html;
+      bindBasket();
+      return;
     } else if (r.result === 'used') {
       html = '<div class="result ng"><div class="big">✕ 使用済みです</div>' +
         '<div class="code">' + esc(r.code) + '</div>' +
