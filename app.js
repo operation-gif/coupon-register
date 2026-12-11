@@ -143,6 +143,13 @@
   }
   window.showSearch = showSearch;
 
+  /* ---------- レジ用バーコード（使用済みにしたあとだけ表示する） ---------- */
+  var BARCODE_SRC = 'famipo3000.svg?v=1';
+  function barcodeHtml(note) {
+    return '<div class="barcode"><img src="' + BARCODE_SRC + '" alt="レジ用バーコード famipo3000">' +
+      '<p>' + note + '</p></div>';
+  }
+
   /* ---------- このお会計で使ったクーポンの集計（複数枚の併用） ---------- */
   var yen = function (n) { return Number(n || 0).toLocaleString('ja-JP') + '円'; };
   function basketTotal() { return state.basket.reduce(function (t, b) { return t + (b.amount || 0); }, 0); }
@@ -151,7 +158,7 @@
     return '<div class="card basket"><p style="margin:0 0 6px;font-weight:700">このお会計で使用済みにしたクーポン</p>' +
       state.basket.map(function (b) { return '<p class="note" style="margin:2px 0">・' + esc(b.code) + '（' + yen(b.amount) + '）</p>'; }).join('') +
       '<p style="margin:10px 0 0;font-size:20px;font-weight:800">' + state.basket.length + '枚　合計 ' + yen(basketTotal()) + '引き</p>' +
-      '<p class="note">スマレジには合計金額をまとめて入力してください。</p>' +
+      '<p class="note">スマレジでバーコードを<b>' + state.basket.length + '回</b>読み取り、割引が' + yen(basketTotal()) + 'になっているか確認してください。</p>' +
       '<button class="ghost" id="finishBtn">お会計完了（集計をリセット）</button></div>';
   }
   function bindBasket() {
@@ -210,6 +217,7 @@
         '<p class="note">処理日時：' + esc(r.usedAt) + '</p>' +
         (r.shopifyOk ? '' : '<p>⚠ EC側の無効化は自動で再試行します（レジ作業はこのまま進めてOK）</p>') +
         '</div>' +
+        barcodeHtml('このバーコードをスマレジで<b>1回</b>読み取ってください') +
         '<button class="primary" onclick="showSearch()">続けて別のクーポンを使う</button>' +
         basketHtml();
       $('result').innerHTML = html;
@@ -226,6 +234,10 @@
       html = '<div class="result ng"><div class="big">✕ ECで使用済みです</div>' +
         '<div class="code">' + esc(r.code) + '</div>' +
         '<p>オンラインストアで直前に使われています。このクーポンは使えません。</p></div>' + nextBtn;
+    } else if (r.result === 'disabled') {
+      html = '<div class="result ng"><div class="big">✕ 使えません（' + esc(r.status) + '）</div>' +
+        '<div class="code">' + esc(r.code) + '</div>' +
+        '<p>このクーポンは現在使えない状態です。お客様には本部に確認する旨をお伝えください。</p></div>' + nextBtn;
     } else if (r.result === 'expired') {
       html = '<div class="result ng"><div class="big">✕ 期限切れです</div>' +
         '<div class="code">' + esc(r.code) + '</div>' +
