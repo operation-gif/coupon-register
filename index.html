@@ -37,6 +37,9 @@
   #code { text-transform: uppercase; min-width: 0; }
   .codeRow { display: flex; align-items: center; gap: 8px; }
   .prefix { font-size: 26px; font-weight: 700; color: var(--sub); white-space: nowrap; letter-spacing: 1px; }
+  .barcode { background: #fff; border: 2px solid var(--ink); border-radius: 12px; padding: 18px 16px 12px; margin-bottom: 14px; text-align: center; }
+  .barcode img { width: 100%; max-width: 420px; height: auto; image-rendering: crisp-edges; display: block; margin: 0 auto; }
+  .barcode p { margin: 8px 0 0; font-size: 15px; color: var(--ink); }
   .suggest { background: #fff; color: var(--ink); border: 2px solid var(--warn); font-size: 20px; letter-spacing: 1px; }
   .linkbtn { background: none; border: none; color: var(--sub); font-size: 13px; text-decoration: underline; padding: 0; margin: 0 0 0 8px; width: auto; font-weight: 400; }
   input:focus { outline: none; border-color: var(--accent); }
@@ -93,13 +96,13 @@
   <a id="sheetLink" class="sheetLink hidden" target="_blank" rel="noopener">管理シートを開く（本部・店長用）</a>
 
   <p class="note" id="howto">
-    手順：① コードを検索 → ②「未使用」なら［使用済みにする］を押す → ③ スマレジで割引を入力<br>
-    ※ 必ず③より先に②を押してください。<br>
-    ※ 1回のお会計で複数枚使うときは、②のあと［続けて別のクーポンを使う］で1枚ずつ処理し、最後に合計金額をスマレジに入力します。
+    手順：① コードを検索 → ②「未使用」なら［使用済みにする］を押す → ③ 表示されたバーコードをスマレジで読み取る<br>
+    ※ バーコードは②を押したあとにだけ表示されます。<br>
+    ※ 複数枚使うときは、1枚ごとに②と③をくり返します（1枚につき1回読み取り）。
   </p>
 </div>
 
 <script src="config.js?v=5"></script>
-<script src="app.js?v=6"></script>
+<script src="app.js?v=7"></script>
 </body>
 </html>
