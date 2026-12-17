@@ -204,7 +204,7 @@
       html = '<div class="result ok"><div class="big">✓ 使えます（未使用）</div>' +
         '<div class="code">' + esc(r.code) + '</div>' +
         (r.shopWarning ? '<p>⚠ ' + esc(r.shopWarning) + '</p>' : '') +
-        '<div class="confirm">［使用済みにする］を押してから、スマレジで割引を入力してください。</div>' +
+        '<div class="confirm">［使用済みにする］を押すと、レジ用のバーコードが表示されます。</div>' +
         '<button class="use" id="useBtn">使用済みにする</button></div>' + nextBtn;
       $('result').innerHTML = html;
       $('useBtn').onclick = function () { this.disabled = true; useCode(r.code); };
