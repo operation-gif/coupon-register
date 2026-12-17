@@ -11,6 +11,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>ファミポ3,000円クーポン 確認（店舗用）</title>
 <style>
+  .sheetLink { display: inline-block; font-size: 13px; color: var(--sub); margin: -6px 0 14px; }
   :root {
     --bg: #faf7f2; --card: #ffffff; --ink: #2b2b2b; --sub: #6b6b6b; --line: #e6e0d6;
     --ok: #1f8a5b; --ok-bg: #e7f5ee; --ng: #c0392b; --ng-bg: #fbeceb; --warn: #9a6a00; --warn-bg: #fff6e0;
@@ -26,7 +27,6 @@
   .head { display: flex; justify-content: space-between; align-items: baseline; margin: 4px 0 16px; }
   h1 { font-size: 19px; margin: 0; color: var(--ink); font-weight: 800; line-height: 1.4; }
   h1 .sub { font-size: 13px; color: var(--sub); font-weight: 600; }
-  .sheetLink { display: inline-block; font-size: 13px; color: var(--sub); margin: -6px 0 14px; }
   .store { font-size: 13px; color: var(--sub); }
   .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 18px; margin-bottom: 14px; }
   label { display: block; font-size: 14px; color: var(--sub); margin-bottom: 8px; }
@@ -93,7 +93,7 @@
 
   <div id="result"></div>
 
-  <a id="sheetLink" class="sheetLink hidden" target="_blank" rel="noopener">管理シートを開く（本部・店長用）</a>
+  <a id="sheetLink" class="sheetLink hidden" target="_blank" rel="noopener">管理シートを開く</a>
 
   <p class="note" id="howto">
     手順：① コードを検索 → ②「未使用」なら［使用済みにする］を押す → ③ 表示されたバーコードをスマレジで読み取る<br>
@@ -103,6 +103,6 @@
 </div>
 
 <script src="config.js?v=5"></script>
-<script src="app.js?v=8"></script>
+<script src="app.js?v=11"></script>
 </body>
 </html>
