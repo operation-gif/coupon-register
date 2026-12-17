@@ -237,7 +237,7 @@
     } else if (r.result === 'disabled') {
       html = '<div class="result ng"><div class="big">✕ 使えません（' + esc(r.status) + '）</div>' +
         '<div class="code">' + esc(r.code) + '</div>' +
-        '<p>このクーポンは現在使えない状態です。お客様には本部に確認する旨をお伝えください。</p></div>' + nextBtn;
+        '<p>このクーポンは現在使えない状態です。割引はせず、管理シートで状態を確認してください。</p></div>' + nextBtn;
     } else if (r.result === 'expired') {
       html = '<div class="result ng"><div class="big">✕ 期限切れです</div>' +
         '<div class="code">' + esc(r.code) + '</div>' +
